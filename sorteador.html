@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sorteador do Amigo Secreto</title>
-<meta name="description" content="Só para o organizador: sorteia e gera o link do grupo.">
+<title>Quem já revelou · Amigo Secreto</title>
+<meta name="description" content="Acompanhamento do organizador.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Radicais Livres">
-<meta property="og:title" content="Sorteador do Amigo Secreto · Radicais Livres">
-<meta property="og:description" content="Só para o organizador: sorteia e gera o link do grupo.">
+<meta property="og:title" content="Quem já revelou · Amigo Secreto Radicais Livres">
+<meta property="og:description" content="Acompanhamento do organizador.">
 <meta property="og:url" content="https://4driano4breu.github.io/amigo-secreto/sorteador.html">
 <meta property="og:image" content="https://4driano4breu.github.io/amigo-secreto/og.jpg">
 <meta property="og:image:secure_url" content="https://4driano4breu.github.io/amigo-secreto/og.jpg">
@@ -22,7 +22,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 
-<meta name="claude:search" content="Sorteador de amigo secreto para o organizador dos Radicais Livres: lista de participantes, pares que não podem se tirar e um botão Sortear com papeizinhos misturando. Depois do sorteio, gera um link único para mandar no grupo do WhatsApp, sem mostrar quem tirou quem.">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -58,87 +58,41 @@ header p{margin:0;color:var(--texto-apoio)}
 <div class="faixa"></div>
 <header><div class="in">
   <div class="rotulo"><span class="r-esp">R</span>adicais Livres</div>
-  <h1>Sorteador do <span class="degrade">Amigo Secreto</span></h1>
-  <p>Só para o organizador. Confere os nomes, sorteia e manda o link no grupo.</p>
+  <h1>Quem já <span class="degrade">revelou</span></h1>
+  <p>Acompanhe quem da célula já abriu o próprio papelzinho. Atualiza sozinho a cada 30 segundos.</p>
 </div></header>
 
 <style>
 main{max-width:640px;margin:0 auto;padding:16px max(5vw,16px) 48px}
-.step{background:var(--superficie);border:1px solid var(--borda);border-radius:24px;padding:22px;margin-top:20px}
-.step h2{font-size:28px;margin-bottom:8px}
-.hint{color:var(--texto-apoio);font-size:15px;margin:0 0 10px}
-textarea,input{width:100%;font-size:16px;padding:12px 14px;border:2px solid var(--borda-controle);border-radius:16px;background:var(--fundo);color:var(--texto)}
-textarea:disabled{opacity:.6}
-textarea{min-height:110px;resize:vertical;line-height:1.5}
-#names{min-height:220px}
-.err{color:var(--alerta);font-weight:800;margin:8px 0 0;min-height:1em}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border:3px solid var(--tinta);border-radius:16px;background:var(--lima);color:var(--noite);font-weight:800;font-size:17px;box-shadow:var(--adesivo)}
-.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--tinta)}
-.btn[disabled]{opacity:.7;cursor:default}
+.box{background:var(--superficie);border:1px solid var(--borda);border-radius:24px;padding:22px;margin-top:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.count{font-family:var(--display);font-size:64px;line-height:.95;color:var(--destaque)}
+.count small{font-size:28px;color:var(--texto)}
+.hint{color:var(--texto-apoio);font-size:15px;margin:6px 0 0}
 .ghost{min-height:48px;padding:0 18px;border:2px solid var(--borda-controle);border-radius:16px;background:none;color:var(--texto);font-weight:800}
-.bag{position:relative;margin:6px 0 18px;padding:18px;border-radius:16px;background:var(--fundo);border:2px dashed var(--borda-controle);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:120px}
-.slip{background:#fff;color:var(--noite);border:2px solid var(--tinta);border-radius:8px;padding:6px 12px;font-weight:800;font-size:15px;box-shadow:2px 2px 0 var(--tinta);transition:transform .35s,background .35s}
-.mixing .slip{animation:mix .42s ease-in-out infinite alternate;animation-delay:var(--d)}
-@keyframes mix{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--x),var(--y)) rotate(var(--r))}}
-.folded .slip{color:transparent;width:54px;transform:rotate(var(--r))}
-.folded .slip:nth-child(3n){background:var(--lima)}.folded .slip:nth-child(3n+1){background:var(--laranja)}.folded .slip:nth-child(3n+2){background:var(--rosa)}
-.done{background:var(--lima);color:var(--noite);border:3px solid var(--tinta);box-shadow:var(--adesivo);border-radius:16px;padding:12px 16px;margin:0 0 4px}
-.done b{display:block;font-size:17px}
-.share{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
-.wa{display:inline-flex;align-items:center;min-height:56px;padding:0 22px;border-radius:16px;background:var(--roxo);color:#fff;font-weight:800;text-decoration:none;border:3px solid var(--tinta);box-shadow:var(--adesivo)}
-.redo{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.warn{background:var(--laranja);color:var(--noite);font-weight:600;border:3px solid var(--tinta);box-shadow:var(--adesivo);border-radius:16px;padding:10px 14px;font-size:15px;margin:10px 0}
-#redoMsg{color:var(--texto)}
-.status{margin-top:26px;border-top:1px solid var(--borda);padding-top:20px}
-.st-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.st-head h2{font-size:28px;margin:0}
-.st-list{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.bar{height:12px;border-radius:999px;background:var(--fundo);border:2px solid var(--tinta);margin:16px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--rosa),var(--laranja),var(--lima));transition:width .6s}
+h2{font-size:28px;margin:22px 0 10px}
+.st-list{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 .st-list li{display:flex;flex-direction:column;border:2px solid var(--borda-controle);border-radius:16px;padding:10px 12px}
 .st-list li b{font-size:16px}
 .st-list li span{font-size:13px;color:var(--texto-apoio)}
 .st-list li.ok{border-color:var(--lima);background:rgba(198,244,50,.12)}
 .st-list li.ok span{color:var(--destaque)}
-.st-count{color:var(--destaque);font-weight:800}
+.err{color:var(--alerta);font-weight:800}
 </style>
 <main>
-  <section class="step" id="s1">
-    <h2>1. Participantes</h2>
-    <p class="hint">Um nome por linha. Pode adicionar ou tirar gente.</p>
-    <textarea id="names" spellcheck="false"></textarea>
-    <p class="hint" id="count"></p>
-    <h2 style="margin-top:18px">Quem não pode tirar quem</h2>
-    <p class="hint">Opcional. Um par por linha, com +. Exemplo: Adriano + Júlia</p>
-    <textarea id="blocked" spellcheck="false" placeholder="Adriano + Júlia"></textarea>
-    <p class="err" id="err"></p>
-  </section>
-
-  <section class="step" id="s2">
-    <h2>2. Sortear</h2>
-    <p class="hint">Ninguém vê o resultado, nem você. Cada pessoa descobre o dela ao tocar no próprio nome.</p>
-    <div class="bag" id="bag" aria-hidden="true"></div>
-    <div id="drawArea"><button class="btn" id="go" type="button">Sortear agora</button></div>
-    <div class="done hidden" id="done"><b>Sorteio feito!</b><span id="doneTxt"></span></div>
-  </section>
-
-  <section class="step hidden" id="s3">
-    <h2>3. Mandar o link no grupo</h2>
-    <p class="hint">Um link só para todo mundo. Cada pessoa toca no próprio nome e sorteia.</p>
-    <label class="hint" for="base" style="display:block;margin-top:10px">Link da página da galera (já preenchido)</label>
-    <input id="base" inputmode="url" autocomplete="off">
-    <div class="share">
-      <a class="wa" id="wa" target="_blank" rel="noopener">Mandar no WhatsApp</a>
-      <button class="ghost" id="copy" type="button">Copiar mensagem</button>
+  <section class="box">
+    <div class="top">
+      <div class="count" id="count">–<small> de 18</small></div>
+      <button class="ghost" id="refresh" type="button">Atualizar</button>
     </div>
-    <p class="hint" id="preview" style="margin-top:10px;word-break:break-all"></p>
-    <div class="status">
-      <div class="st-head"><h2>Quem já revelou</h2><button class="ghost" id="stRefresh" type="button">Atualizar</button></div>
-      <p class="hint" id="stInfo">Carregando…</p>
-      <ul class="st-list" id="stList"></ul>
-    </div>
-    <div class="redo">
-      <button class="ghost" id="redo" type="button">Sortear de novo</button>
-      <span class="hint" id="redoMsg" style="margin:0"></span>
-    </div>
+    <div class="bar"><i id="bar"></i></div>
+    <p class="hint" id="info">Carregando…</p>
+    <h2>Ainda não revelaram</h2>
+    <ul class="st-list" id="pend"></ul>
+    <h2>Já revelaram</h2>
+    <ul class="st-list" id="done"></ul>
   </section>
 </main>
 <div class="faixa"></div>
@@ -252,155 +206,32 @@ const AS = (() => {
 </script>
 <script>
 {
-const DEF_NAMES = ["Adriano","Júlia","Léo","Miriam","Luiz","Fernanda","Samuel","Tati","Gabi","Rafa","Marques","Sarah","Tom","Felipe","Laudy","Tamires","Letícia","Alberto"];
-const DEF_BASE = "https://4driano4breu.github.io/amigo-secreto/";
+const CODE = "pyu3racz7kkb45";
 const $ = id => document.getElementById(id);
-const store = {
-  get(k, d) { try { const v = localStorage.getItem('as3-' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('as3-' + k, JSON.stringify(v)); } catch (e) {} }
-};
-
-const namesEl = $('names'), blockedEl = $('blocked'), bag = $('bag'), err = $('err');
-namesEl.value = store.get('names', DEF_NAMES.join('\n'));
-blockedEl.value = store.get('blocked', '');
-$('base').value = store.get('base', DEF_BASE);
-
-const norm = s => s.trim().replace(/\s+/g, ' ');
-const key = s => norm(s).toLocaleLowerCase('pt-BR').normalize('NFD').replace(/[̀-ͯ]/g, '');
-
-function parse() {
-  const names = namesEl.value.split('\n').map(norm).filter(Boolean);
-  const seen = {}, dup = [];
-  names.forEach(n => { const k = key(n); if (seen[k]) dup.push(n); seen[k] = n; });
-  const blocked = [], unknown = [];
-  blockedEl.value.split('\n').map(norm).filter(Boolean).forEach(l => {
-    const p = l.split('+').map(norm).filter(Boolean);
-    if (p.length !== 2) { unknown.push(l); return; }
-    const a = seen[key(p[0])], b = seen[key(p[1])];
-    if (!a || !b) unknown.push(l); else blocked.push([a, b]);
-  });
-  return { names, dup, blocked, unknown };
+const G = AS.decodeShort(CODE);
+function item(n, when) {
+  const li = document.createElement('li'), b = document.createElement('b'), sp = document.createElement('span');
+  b.textContent = n;
+  if (when) { li.className = 'ok'; const m = String(when).match(/(\d{2})\/(\d{2})\/\d{4} (\d{2}:\d{2})/); sp.textContent = m ? 'Revelou ' + m[1] + '/' + m[2] + ' às ' + m[3] : 'Revelou'; } else sp.textContent = 'Ainda não';
+  li.append(b, sp); return li;
 }
-
-function slips(names) {
-  bag.replaceChildren(...names.map(n => {
-    const s = document.createElement('span'); s.className = 'slip'; s.textContent = n;
-    const r = () => (Math.random() * 2 - 1);
-    s.style.setProperty('--x', (r() * 40).toFixed(0) + 'px');
-    s.style.setProperty('--y', (r() * 26).toFixed(0) + 'px');
-    s.style.setProperty('--r', (r() * 22).toFixed(0) + 'deg');
-    s.style.setProperty('--d', (Math.random() * -0.4).toFixed(2) + 's');
-    return s;
-  }));
-}
-
-function refresh() {
-  const p = parse();
-  $('count').textContent = p.names.length + ' pessoas';
-  err.textContent = p.dup.length ? 'Nome repetido: ' + p.dup.join(', ') + '. Diferencie (ex.: Léo S.).'
-    : p.unknown.length ? 'Não entendi este par: ' + p.unknown[0] + '. Use dois nomes da lista com +.'
-    : p.names.length < 3 ? 'Coloque pelo menos 3 nomes.' : '';
-  if (!draw) slips(p.names);
-  return p;
-}
-
-let draw = store.get('group', null); // token do grupo
-let shared = store.get('shared', false);
-let confirmRedo = false;
-
-function showDrawn(animate) {
-  $('drawArea').classList.add('hidden');
-  $('done').classList.remove('hidden');
-  const g = draw[0] === 'p' ? AS.decodeShort(draw) : AS.decodeGroup(draw);
-  $('doneTxt').textContent = ' ' + g.names.length + ' papeizinhos dobrados. Agora é só mandar o link no grupo.';
-  namesEl.disabled = blockedEl.disabled = true;
-  if (!animate) { slips(g.names); bag.classList.add('folded'); }
-  $('s3').classList.remove('hidden');
-  share();
-  loadStatus();
-  clearInterval(stTimer); stTimer = setInterval(loadStatus, 30000);
-}
-
-const clean = () => $('base').value.trim().split('#')[0];
-const link = () => clean() + '#' + draw;
-const msg = () => `AMIGO SECRETO DOS RADICAIS LIVRES!\n\nAbra o link, toque no SEU nome e sorteie:\n${link()}\n\nPresente de R$ 40 a R$ 70.\nConfraternização: segunda, 14/12, às 19h, no Residencial Belvedere.`;
-let stTimer = null;
-function loadStatus() {
-  if (!draw) return;
-  const g = draw[0] === 'p' ? AS.decodeShort(draw) : AS.decodeGroup(draw);
-  $('stInfo').textContent = 'Carregando…';
-  AS.readReveals(draw, got => {
-    const list = $('stList'); list.replaceChildren();
-    if (!got) { $('stInfo').textContent = 'Não consegui ler a lista agora. Tente Atualizar daqui a pouco.'; return; }
-    const names = [...g.names].sort((a, b) => (!!got[b] - !!got[a]) || a.localeCompare(b, 'pt-BR'));
-    let k = 0;
-    names.forEach(n => {
-      const li = document.createElement('li'); const b = document.createElement('b'); const sp = document.createElement('span');
-      b.textContent = n;
-      if (got[n]) { k++; li.className = 'ok'; sp.textContent = 'Revelou · ' + String(got[n]).replace(/:\d\d$/, ''); }
-      else sp.textContent = 'Ainda não';
-      li.append(b, sp); list.appendChild(li);
-    });
-    $('stInfo').replaceChildren();
-    const c = document.createElement('span'); c.className = 'st-count'; c.textContent = k + ' de ' + g.names.length;
-    $('stInfo').append(c, document.createTextNode(' já revelaram. Atualiza sozinho a cada 30 segundos.'));
+function load() {
+  $('info').textContent = 'Atualizando…'; $('info').className = 'hint';
+  AS.readReveals(CODE, got => {
+    if (!got) { $('info').textContent = 'Não consegui ler a lista agora. Toque em Atualizar daqui a pouco.'; $('info').className = 'hint err'; return; }
+    const names = [...G.names].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const done = names.filter(n => got[n]).sort((a, b) => String(got[b]).localeCompare(String(got[a])));
+    const pend = names.filter(n => !got[n]);
+    $('count').firstChild.textContent = done.length;
+    $('bar').style.width = (done.length / names.length * 100) + '%';
+    $('pend').replaceChildren(...pend.map(n => item(n)));
+    $('done').replaceChildren(...done.map(n => item(n, got[n])));
+    const h = new Date();
+    $('info').textContent = (pend.length ? pend.length + ' ainda não revelaram.' : 'Todo mundo já revelou!') + ' Atualizado às ' + String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0') + '.';
   });
 }
-$('stRefresh').addEventListener('click', loadStatus);
-
-function share() {
-  $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(msg());
-  $('wa').dataset.link = link();
-  $('preview').textContent = link();
-}
-$('wa').addEventListener('click', () => { shared = true; store.set('shared', true); });
-$('copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(msg()); $('copy').textContent = 'Copiado'; shared = true; store.set('shared', true); }
-  catch (e) { $('copy').textContent = 'Não copiou, use o WhatsApp'; }
-});
-
-$('go').addEventListener('click', () => {
-  const p = refresh();
-  if (err.textContent) return;
-  const m = AS.draw(p.names, p.blocked);
-  if (!m) { err.textContent = 'Com esses pares proibidos não dá para sortear. Tire algum par.'; return; }
-  draw = AS.encodeShort(p.names, m) || AS.encodeGroup(p.names, m);
-  shared = false;
-  store.set('group', draw); store.set('shared', false);
-  store.set('names', namesEl.value); store.set('blocked', blockedEl.value);
-  $('go').disabled = true; $('go').textContent = 'Misturando…';
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  bag.classList.add('mixing');
-  setTimeout(() => { bag.classList.remove('mixing'); bag.classList.add('folded'); }, reduce ? 0 : 2400);
-  setTimeout(() => showDrawn(true), reduce ? 0 : 3000);
-});
-
-$('redo').addEventListener('click', () => {
-  if (shared && !confirmRedo) {
-    confirmRedo = true;
-    $('redoMsg').textContent = 'Você já mandou o link. Se sortear de novo, o link antigo continua abrindo o sorteio antigo: avise no grupo para usar só o novo. Toque de novo para confirmar.';
-    return;
-  }
-  confirmRedo = false; $('redoMsg').textContent = '';
-  draw = null; shared = false; store.set('group', null); store.set('shared', false);
-  namesEl.disabled = blockedEl.disabled = false;
-  bag.classList.remove('folded', 'mixing');
-  $('go').disabled = false; $('go').textContent = 'Sortear agora';
-  $('drawArea').classList.remove('hidden'); $('done').classList.add('hidden'); $('s3').classList.add('hidden');
-  refresh();
-});
-
-namesEl.addEventListener('input', () => { store.set('names', namesEl.value); refresh(); });
-blockedEl.addEventListener('input', () => { store.set('blocked', blockedEl.value); refresh(); });
-$('base').addEventListener('input', () => { store.set('base', clean()); if (draw) share(); });
-
-// sorteio salvo no formato longo: converte para o link curto, mantendo o mesmo resultado
-if (draw && draw[0] === 'g') {
-  const g = AS.decodeGroup(draw), short = g && AS.encodeShort(g.names, g.map);
-  if (short) { draw = short; store.set('group', draw); }
-}
-refresh();
-if (draw) showDrawn(false);
+$('refresh').addEventListener('click', load);
+load(); setInterval(load, 30000);
 }
 </script>
 </body>
