@@ -155,7 +155,33 @@ const AS = (() => {
     }
     return null;
   }
-  return { encodeGroup, decodeGroup, draw };
+  // Link curto: quando os nomes são exatamente os da lista da página,
+  // guarda só o sorteio como um número (posição da permutação) em base 36 + 3 letras de conferência.
+  const FIXED = ["Adriano","Júlia","Léo","Miriam","Luiz","Fernanda","Samuel","Tati","Gabi","Rafa","Marques","Sarah","Tom","Felipe","Laudy","Tamires","Letícia","Alberto"];
+  const ck = s => (((sum(te.encode('rl' + s)) << 8) ^ sum(te.encode(s + 'rl'))) % 46656).toString(36).padStart(3, '0');
+  function encodeShort(names, map) {
+    if (names.length !== FIXED.length || names.some((n, i) => n !== FIXED[i])) return null;
+    const p = FIXED.map(n => FIXED.indexOf(map[n]));
+    const left = FIXED.map((_, i) => i);
+    let r = 0n;
+    for (let i = 0; i < p.length; i++) { const j = left.indexOf(p[i]); r = r * BigInt(left.length) + BigInt(j); left.splice(j, 1); }
+    const s = r.toString(36);
+    return 'p' + s + ck(s);
+  }
+  function decodeShort(t) {
+    if (!/^p[0-9a-z]{3,16}$/.test(t)) return null;
+    const s = t.slice(1, -3);
+    if (ck(s) !== t.slice(-3)) return null;
+    let r = 0n; for (const ch of s) r = r * 36n + BigInt(parseInt(ch, 36));
+    const n = FIXED.length, digits = [];
+    for (let k = 1; k <= n; k++) { digits.unshift(Number(r % BigInt(k))); r /= BigInt(k); }
+    if (r !== 0n) return null;
+    const left = FIXED.map((_, i) => i), p = digits.map(d => left.splice(d, 1)[0]);
+    if (p.some((v, i) => v === i)) return null;
+    const map = {}; FIXED.forEach((nm, i) => { map[nm] = FIXED[p[i]]; });
+    return { names: [...FIXED], map };
+  }
+  return { encodeGroup, decodeGroup, encodeShort, decodeShort, draw };
 })();
 </script>
 <script>
@@ -219,7 +245,7 @@ let confirmRedo = false;
 function showDrawn(animate) {
   $('drawArea').classList.add('hidden');
   $('done').classList.remove('hidden');
-  const g = AS.decodeGroup(draw);
+  const g = draw[0] === 'p' ? AS.decodeShort(draw) : AS.decodeGroup(draw);
   $('doneTxt').textContent = ' ' + g.names.length + ' papeizinhos dobrados. Agora é só mandar o link no grupo.';
   namesEl.disabled = blockedEl.disabled = true;
   if (!animate) { slips(g.names); bag.classList.add('folded'); }
@@ -246,7 +272,7 @@ $('go').addEventListener('click', () => {
   if (err.textContent) return;
   const m = AS.draw(p.names, p.blocked);
   if (!m) { err.textContent = 'Com esses pares proibidos não dá para sortear. Tire algum par.'; return; }
-  draw = AS.encodeGroup(p.names, m);
+  draw = AS.encodeShort(p.names, m) || AS.encodeGroup(p.names, m);
   shared = false;
   store.set('group', draw); store.set('shared', false);
   store.set('names', namesEl.value); store.set('blocked', blockedEl.value);
