@@ -89,6 +89,16 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
 .redo{margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .warn{background:var(--laranja);color:var(--noite);font-weight:600;border:3px solid var(--tinta);box-shadow:var(--adesivo);border-radius:16px;padding:10px 14px;font-size:15px;margin:10px 0}
 #redoMsg{color:var(--texto)}
+.status{margin-top:26px;border-top:1px solid var(--borda);padding-top:20px}
+.st-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.st-head h2{font-size:28px;margin:0}
+.st-list{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.st-list li{display:flex;flex-direction:column;border:2px solid var(--borda-controle);border-radius:16px;padding:10px 12px}
+.st-list li b{font-size:16px}
+.st-list li span{font-size:13px;color:var(--texto-apoio)}
+.st-list li.ok{border-color:var(--lima);background:rgba(198,244,50,.12)}
+.st-list li.ok span{color:var(--destaque)}
+.st-count{color:var(--destaque);font-weight:800}
 </style>
 <main>
   <section class="step" id="s1">
@@ -120,6 +130,11 @@ textarea{min-height:110px;resize:vertical;line-height:1.5}
       <button class="ghost" id="copy" type="button">Copiar mensagem</button>
     </div>
     <p class="hint" id="preview" style="margin-top:10px;word-break:break-all"></p>
+    <div class="status">
+      <div class="st-head"><h2>Quem já revelou</h2><button class="ghost" id="stRefresh" type="button">Atualizar</button></div>
+      <p class="hint" id="stInfo">Carregando…</p>
+      <ul class="st-list" id="stList"></ul>
+    </div>
     <div class="redo">
       <button class="ghost" id="redo" type="button">Sortear de novo</button>
       <span class="hint" id="redoMsg" style="margin:0"></span>
@@ -199,7 +214,40 @@ const AS = (() => {
     const map = {}; FIXED.forEach((nm, i) => { map[nm] = FIXED[p[i]]; });
     return { names: [...FIXED], map };
   }
-  return { encodeGroup, decodeGroup, encodeShort, decodeShort, draw };
+  // Registro de quem já revelou (só o nome e a hora, nunca quem tirou).
+  const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScy8ib8foddToOPRW7GEbN4ckoJhcp7XL9vdArWwov6x0eOIQ/formResponse', ENTRY = 'entry.1791203326';
+  const SHEET = '1vuKhOSn2OwoQOGJPoSMjKUlhJEr7H9_7QAlpPgJjYFY', GID = '1104914300';
+  const drawId = token => token.slice(0, 8);
+  function logReveal(name, token) {
+    try {
+      const body = new URLSearchParams(); body.append(ENTRY, name + ' | ' + drawId(token));
+      fetch(FORM, { method: 'POST', mode: 'no-cors', body }).catch(() => {});
+    } catch (e) {}
+  }
+  // Lê as respostas pela planilha (JSONP do Google Visualization, funciona sem login se a planilha estiver compartilhada por link).
+  function readReveals(token, cb) {
+    const fn = 'rlStatus' + Date.now();
+    const sc = document.createElement('script');
+    const timer = setTimeout(() => { cleanup(); cb(null); }, 12000);
+    function cleanup() { clearTimeout(timer); delete window[fn]; sc.remove(); }
+    window[fn] = res => {
+      cleanup();
+      try {
+        const want = drawId(token), out = {};
+        for (const row of res.table.rows) {
+          const when = row.c[0] && (row.c[0].f || row.c[0].v), v = row.c[1] && row.c[1].v;
+          if (!v) continue;
+          const [n, d] = String(v).split(' | ');
+          if (d === want && !out[n]) out[n] = when;
+        }
+        cb(out);
+      } catch (e) { cb(null); }
+    };
+    sc.onerror = () => { cleanup(); cb(null); };
+    sc.src = 'https://docs.google.com/spreadsheets/d/' + SHEET + '/gviz/tq?gid=' + GID + '&tqx=responseHandler:' + fn + '&headers=1&_=' + Date.now();
+    document.head.appendChild(sc);
+  }
+  return { encodeGroup, decodeGroup, encodeShort, decodeShort, draw, logReveal, readReveals };
 })();
 </script>
 <script>
@@ -269,11 +317,37 @@ function showDrawn(animate) {
   if (!animate) { slips(g.names); bag.classList.add('folded'); }
   $('s3').classList.remove('hidden');
   share();
+  loadStatus();
+  clearInterval(stTimer); stTimer = setInterval(loadStatus, 30000);
 }
 
 const clean = () => $('base').value.trim().split('#')[0];
 const link = () => clean() + '#' + draw;
 const msg = () => `AMIGO SECRETO DOS RADICAIS LIVRES!\n\nAbra o link, toque no SEU nome e sorteie:\n${link()}\n\nPresente de R$ 40 a R$ 70.\nConfraternização: segunda, 14/12, às 19h, no Residencial Belvedere.`;
+let stTimer = null;
+function loadStatus() {
+  if (!draw) return;
+  const g = draw[0] === 'p' ? AS.decodeShort(draw) : AS.decodeGroup(draw);
+  $('stInfo').textContent = 'Carregando…';
+  AS.readReveals(draw, got => {
+    const list = $('stList'); list.replaceChildren();
+    if (!got) { $('stInfo').textContent = 'Não consegui ler a lista agora. Tente Atualizar daqui a pouco.'; return; }
+    const names = [...g.names].sort((a, b) => (!!got[b] - !!got[a]) || a.localeCompare(b, 'pt-BR'));
+    let k = 0;
+    names.forEach(n => {
+      const li = document.createElement('li'); const b = document.createElement('b'); const sp = document.createElement('span');
+      b.textContent = n;
+      if (got[n]) { k++; li.className = 'ok'; sp.textContent = 'Revelou · ' + String(got[n]).replace(/:\d\d$/, ''); }
+      else sp.textContent = 'Ainda não';
+      li.append(b, sp); list.appendChild(li);
+    });
+    $('stInfo').replaceChildren();
+    const c = document.createElement('span'); c.className = 'st-count'; c.textContent = k + ' de ' + g.names.length;
+    $('stInfo').append(c, document.createTextNode(' já revelaram. Atualiza sozinho a cada 30 segundos.'));
+  });
+}
+$('stRefresh').addEventListener('click', loadStatus);
+
 function share() {
   $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(msg());
   $('wa').dataset.link = link();

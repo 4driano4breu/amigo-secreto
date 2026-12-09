@@ -216,7 +216,40 @@ const AS = (() => {
     const map = {}; FIXED.forEach((nm, i) => { map[nm] = FIXED[p[i]]; });
     return { names: [...FIXED], map };
   }
-  return { encodeGroup, decodeGroup, encodeShort, decodeShort, draw };
+  // Registro de quem já revelou (só o nome e a hora, nunca quem tirou).
+  const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScy8ib8foddToOPRW7GEbN4ckoJhcp7XL9vdArWwov6x0eOIQ/formResponse', ENTRY = 'entry.1791203326';
+  const SHEET = '1vuKhOSn2OwoQOGJPoSMjKUlhJEr7H9_7QAlpPgJjYFY', GID = '1104914300';
+  const drawId = token => token.slice(0, 8);
+  function logReveal(name, token) {
+    try {
+      const body = new URLSearchParams(); body.append(ENTRY, name + ' | ' + drawId(token));
+      fetch(FORM, { method: 'POST', mode: 'no-cors', body }).catch(() => {});
+    } catch (e) {}
+  }
+  // Lê as respostas pela planilha (JSONP do Google Visualization, funciona sem login se a planilha estiver compartilhada por link).
+  function readReveals(token, cb) {
+    const fn = 'rlStatus' + Date.now();
+    const sc = document.createElement('script');
+    const timer = setTimeout(() => { cleanup(); cb(null); }, 12000);
+    function cleanup() { clearTimeout(timer); delete window[fn]; sc.remove(); }
+    window[fn] = res => {
+      cleanup();
+      try {
+        const want = drawId(token), out = {};
+        for (const row of res.table.rows) {
+          const when = row.c[0] && (row.c[0].f || row.c[0].v), v = row.c[1] && row.c[1].v;
+          if (!v) continue;
+          const [n, d] = String(v).split(' | ');
+          if (d === want && !out[n]) out[n] = when;
+        }
+        cb(out);
+      } catch (e) { cb(null); }
+    };
+    sc.onerror = () => { cleanup(); cb(null); };
+    sc.src = 'https://docs.google.com/spreadsheets/d/' + SHEET + '/gviz/tq?gid=' + GID + '&tqx=responseHandler:' + fn + '&headers=1&_=' + Date.now();
+    document.head.appendChild(sc);
+  }
+  return { encodeGroup, decodeGroup, encodeShort, decodeShort, draw, logReveal, readReveals };
 })();
 </script>
 <script>
@@ -316,6 +349,10 @@ function drawView(me, to) {
   function finish() {
     res.textContent = 'Você tirou: ' + to; res.classList.add('show');
     confete();
+    if (!G.test) {
+      const k = 'log-' + gid + '-' + me;
+      if (!store.get(k)) { AS.logReveal(me, G.token); store.set(k, '1'); }
+    }
     const info = el('dl', 'info');
     [['Presente', 'R$ 40 a R$ 70', 'preco'], ['Quando', 'Segunda, 14/12, às 19h'], ['Onde', 'Residencial Belvedere']].forEach(([k, v, c]) => {
       const d = el('div'); d.append(el('dt', null, k), el('dd', c || null, v)); info.appendChild(d);
@@ -349,6 +386,7 @@ function route() {
   } else {
     G = token[0] === 'p' ? AS.decodeShort(token) : AS.decodeGroup(token);
     if (!G) return badLink();
+    G.token = token;
   }
   gid = token.slice(1, 13);
   pick();
