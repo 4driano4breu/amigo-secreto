@@ -302,6 +302,11 @@ namesEl.addEventListener('input', () => { store.set('names', namesEl.value); ref
 blockedEl.addEventListener('input', () => { store.set('blocked', blockedEl.value); refresh(); });
 $('base').addEventListener('input', () => { store.set('base', clean()); if (draw) share(); });
 
+// sorteio salvo no formato longo: converte para o link curto, mantendo o mesmo resultado
+if (draw && draw[0] === 'g') {
+  const g = AS.decodeGroup(draw), short = g && AS.encodeShort(g.names, g.map);
+  if (short) { draw = short; store.set('group', draw); }
+}
 refresh();
 if (draw) showDrawn(false);
 }
